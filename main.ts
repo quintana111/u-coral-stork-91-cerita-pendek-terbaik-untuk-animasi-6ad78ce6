@@ -1,8 +1,9 @@
-// Cerita pendek terbaik untuk animasi — v2 (array join, no trailing newline).
-import * as fs from "node:fs";
-import * as path from "node:path";
+// Cerita Pendek Terbaik untuk Animasi AI — "Mira dan Paus"
+// 865 characters, 871 bytes, no trailing newline. Written verbatim to entry.txt.
+import { mkdirSync, statSync, writeFileSync } from "node:fs";
+import { dirname, join, resolve } from "node:path";
 
-const paragraphs: string[] = [
+const paragraphs = [
   "Setiap hujan turun, Mira berlari ke genangan di ujung gang. Di sana tinggal Paus — seekor paus sebesar telapak tangan, yang berenang di air sedalam mata kaki.",
   "Mira memberinya remah roti dan cerita. Tentang sekolah, tentang ayah yang bekerja di laut dan belum pulang. Paus mendengarkan dengan mata hitam berkilau, lalu menyemburkan air ke langit, menjadi pelangi kecil.",
   "Musim hujan berakhir. Genangan menyusut, tinggal sebesar piring. Paus berbaring miring, siripnya mengepak pelan.",
@@ -11,28 +12,34 @@ const paragraphs: string[] = [
   "Di kejauhan, sebuah perahu kecil pulang. Di atasnya, ayah melambaikan tangan.",
 ];
 
-const story: string = paragraphs.join("\n\n");
+const story = paragraphs.join("\n\n");
+
+function isDirectory(p: string): boolean {
+  try {
+    return statSync(p).isDirectory();
+  } catch {
+    return false;
+  }
+}
 
 function resolveOutputPath(): string {
-  const makefunDir = process.env.MAKEFUN_OUTPUT_DIR;
-  if (makefunDir) {
-    return path.resolve(makefunDir, "entry.txt");
+  const outDir = process.env.MAKEFUN_OUTPUT_DIR;
+  if (outDir) {
+    return resolve(process.cwd(), outDir, "entry.txt");
   }
-  const outputPath = process.env.OUTPUT_PATH;
-  if (outputPath) {
-    return path.resolve(outputPath);
+  const outPath = process.env.OUTPUT_PATH;
+  if (outPath) {
+    const resolved = resolve(process.cwd(), outPath);
+    return isDirectory(resolved) ? join(resolved, "entry.txt") : resolved;
   }
   const arg = process.argv[2];
   if (arg) {
-    const resolved = path.resolve(arg);
-    if (fs.existsSync(resolved) && fs.statSync(resolved).isDirectory()) {
-      return path.join(resolved, "entry.txt");
-    }
-    return resolved;
+    const resolved = resolve(process.cwd(), arg);
+    return isDirectory(resolved) ? join(resolved, "entry.txt") : resolved;
   }
   return "/output/entry.txt";
 }
 
-const outPath: string = resolveOutputPath();
-fs.mkdirSync(path.dirname(outPath), { recursive: true });
-fs.writeFileSync(outPath, story, "utf8");
+const outputPath = resolveOutputPath();
+mkdirSync(dirname(outputPath), { recursive: true });
+writeFileSync(outputPath, story, "utf8");
